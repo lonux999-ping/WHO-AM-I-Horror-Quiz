@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WHO AM I? — game horor quiz first-person 3D di rumah tua. Temukan 10 kertas soal, jawab dengan benar, hindari pocong, dan buka pintu keluar." />
+  <title>WHO AM I? — Horror Quiz</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="webgl-fallback" class="hidden">
+    <div class="panel">
+      <h2>WebGL Tidak Tersedia</h2>
+      <p>Game ini membutuhkan WebGL. Browser atau perangkatmu tampaknya tidak mendukungnya.</p>
+      <p>Coba gunakan Chrome atau Firefox versi terbaru, aktifkan akselerasi hardware, lalu muat ulang halaman.</p>
+      <p id="webgl-error" class="error-detail"></p>
+    </div>
+  </div>
+
+  <div id="ui">
+    <!-- ================= TITLE ================= -->
+    <section id="screen-title" class="screen">
+      <div class="title-wrap">
+        <p class="kicker">Sebuah rumah. Sepuluh pertanyaan. Satu penghuni.</p>
+        <h1 class="game-title">WHO AM I<span>?</span></h1>
+        <p class="subtitle">HORROR QUIZ</p>
+        <div class="menu-buttons">
+          <button id="btn-start" class="btn primary">MULAI</button>
+          <button id="btn-howto" class="btn">CARA BERMAIN</button>
+          <button id="btn-settings-title" class="btn">PENGATURAN</button>
+        </div>
+        <p class="hint">Disarankan memakai headphone. Kontrol: mouse + keyboard.</p>
+      </div>
+    </section>
+
+    <!-- ================= PREMISE ================= -->
+    <section id="screen-premise" class="screen hidden">
+      <div class="panel story-panel">
+        <p class="kicker">Prolog</p>
+        <h2>Rumah yang Tak Kau Kenal</h2>
+        <p class="story">
+          Ketika membuka mata, kau sudah berada di sebuah rumah tua yang tak pernah kau kenal.
+          Pintu depan terkunci rantai dan gembok. Jendela dipaku dari luar. Di lantai, sebuah pesan tertulis:
+          <em>"Sepuluh pertanyaan. Sepuluh jawaban. Hanya mereka yang mengingat dunia luar yang boleh pergi."</em>
+          Dari lorong terdengar suara kain terseret dan lompatan berat. Ada sesuatu yang tinggal di rumah ini.
+          Temukan sepuluh lembar soal, jawab semuanya, lalu buka pintu keluar. Jangan sampai ia menemukanmu.
+        </p>
+        <div class="note-card">
+          <p>TUJUAN</p>
+          <p>Cari 10 kertas soal, jawab dengan benar, hindari pocong, lalu buka pintu keluar.</p>
+        </div>
+        <p class="controls-hint">
+          <strong>WASD</strong> bergerak &nbsp;·&nbsp; <strong>Mouse</strong> melihat &nbsp;·&nbsp;
+          <strong>Shift</strong> berlari &nbsp;·&nbsp; <strong>Ctrl / C</strong> jongkok &nbsp;·&nbsp;
+          <strong>E</strong> berinteraksi &nbsp;·&nbsp; <strong>Esc</strong> jeda
+        </p>
+        <button id="btn-premise-next" class="btn primary">AKU MENGERTI</button>
+      </div>
+    </section>
+
+    <!-- ================= HOW TO ================= -->
+    <section id="screen-howto" class="screen hidden">
+      <div class="panel howto-panel">
+        <p class="kicker">Panduan</p>
+        <h2>Cara Bermain</h2>
+        <div class="controls-grid">
+          <div class="control-row"><kbd>W A S D</kbd><span>Berjalan</span></div>
+          <div class="control-row"><kbd>Mouse</kbd><span>Melihat sekeliling</span></div>
+          <div class="control-row"><kbd>Shift</kbd><span>Berlari (menguras stamina)</span></div>
+          <div class="control-row"><kbd>Ctrl / C</kbd><span>Jongkok</span></div>
+          <div class="control-row"><kbd>E</kbd><span>Interaksi: baca soal, sembunyi, buka pintu</span></div>
+          <div class="control-row"><kbd>1 – 4</kbd><span>Memilih jawaban saat panel soal terbuka</span></div>
+          <div class="control-row"><kbd>Esc</kbd><span>Jeda / lepas kursor</span></div>
+        </div>
+        <ul class="rules">
+          <li>Temukan <strong>10 kertas soal</strong> yang tersebar di rumah. Setiap kertas hanya bisa diselesaikan sekali.</li>
+          <li>Jawaban benar membuka satu dari sepuluh gembok.</li>
+          <li>Jawaban salah atau waktu habis memicu <strong>perburuan pocong</strong>. Lari, putus pandangannya, atau sembunyi di lemari.</li>
+          <li>Jika pocong menangkapmu, permainan dimulai ulang dari awal.</li>
+          <li>Setelah 10 jawaban benar, kembali ke pintu keluar dan tekan <kbd>E</kbd>.</li>
+        </ul>
+        <button id="btn-howto-back" class="btn">KEMBALI</button>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="screen-settings" class="screen hidden">
+      <div class="panel settings-panel">
+        <p class="kicker">Konfigurasi</p>
+        <h2>Pengaturan</h2>
+        <label class="slider-row">
+          <span>Volume Master</span>
+          <input id="set-master" type="range" min="0" max="1" step="0.01" value="0.8" />
+          <output id="out-master">80%</output>
+        </label>
+        <label class="slider-row">
+          <span>Ambience</span>
+          <input id="set-ambience" type="range" min="0" max="1" step="0.01" value="0.65" />
+          <output id="out-ambience">65%</output>
+        </label>
+        <label class="slider-row">
+          <span>Efek Suara</span>
+          <input id="set-sfx" type="range" min="0" max="1" step="0.01" value="0.9" />
+          <output id="out-sfx">90%</output>
+        </label>
+        <label class="slider-row">
+          <span>Sensitivitas Mouse</span>
+          <input id="set-sensitivity" type="range" min="0.2" max="2.5" step="0.05" value="1" />
+          <output id="out-sensitivity">1.00</output>
+        </label>
+        <label class="check-row">
+          <input id="set-reduced" type="checkbox" />
+          <span>Kurangi efek jumpscare, kilatan, dan getaran kamera</span>
+        </label>
+        <label class="select-row">
+          <span>Kualitas Grafis</span>
+          <select id="set-quality">
+            <option value="low">Rendah</option>
+            <option value="medium">Sedang</option>
+            <option value="high">Tinggi</option>
+          </select>
+        </label>
+        <button id="btn-settings-close" class="btn primary">SIMPAN &amp; TUTUP</button>
+      </div>
+    </section>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hidden">
+      <div id="hud-progress" class="hud-box">
+        <span class="hud-label">SOAL</span>
+        <span id="progress-text">0/10</span>
+        <div id="progress-pips"></div>
+      </div>
+      <div id="hud-objective" class="hud-box">
+        <span class="hud-label">OBJEKTIF</span>
+        <p id="objective-text">Temukan kertas soal.</p>
+      </div>
+      <div id="hud-stamina">
+        <span class="hud-label">STAMINA</span>
+        <div class="stamina-track"><div id="stamina-fill"></div></div>
+      </div>
+      <div id="crosshair"></div>
+      <div id="interact-prompt" class="hidden">
+        <kbd>E</kbd><span id="prompt-text">Interaksi</span>
+      </div>
+      <div id="hunt-vignette" class="hidden"></div>
+    </div>
+
+    <!-- ================= QUESTION ================= -->
+    <section id="question-panel" class="hidden">
+      <div class="paper-panel">
+        <div class="q-head">
+          <span id="q-index">SOAL 1/10</span>
+          <span id="q-timer">18</span>
+        </div>
+        <div id="q-timer-bar"><div id="q-timer-fill"></div></div>
+        <h2 id="q-text">Pertanyaan</h2>
+        <div id="q-options"></div>
+        <button id="q-close" class="link-btn">Tutup (Esc)</button>
+      </div>
+    </section>
+
+    <div id="toast" class="hidden"></div>
+
+    <!-- ================= PAUSE ================= -->
+    <section id="screen-pause" class="screen hidden">
+      <div class="panel menu-panel">
+        <p class="kicker">Permainan dijeda</p>
+        <h2>Jeda</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn primary">LANJUTKAN</button>
+          <button id="btn-pause-settings" class="btn">PENGATURAN</button>
+          <button id="btn-pause-howto" class="btn">CARA BERMAIN</button>
+          <button id="btn-pause-menu" class="btn danger">KEMBALI KE MENU</button>
+        </div>
+        <div id="pause-confirm" class="confirm-box hidden">
+          <p>Progres sesi ini akan hilang. Yakin kembali ke menu?</p>
+          <div class="confirm-actions">
+            <button id="btn-confirm-yes" class="btn danger">YA, KELUAR</button>
+            <button id="btn-confirm-no" class="btn">BATAL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAPTURED ================= -->
+    <section id="screen-captured" class="screen hidden">
+      <div class="panel end-panel captured-panel">
+        <p class="kicker">Ia menemukanmu</p>
+        <h1>KAMU TERTANGKAP</h1>
+        <p class="story">Kain itu menyentuh tengkukmu. Rumah menelan segalanya.</p>
+        <p class="countdown-line">Memulai ulang dalam <span id="captured-countdown">7</span> detik...</p>
+        <button id="btn-captured-restart" class="btn primary">MAIN LAGI SEKARANG</button>
+      </div>
+    </section>
+
+    <!-- ================= WIN ================= -->
+    <section id="screen-win" class="screen hidden">
+      <div class="panel end-panel win-panel">
+        <p class="kicker">Gembok terakhir terbuka</p>
+        <h1>KAMU BERHASIL KELUAR</h1>
+        <p class="story">Udara malam menyentuh wajahmu. Kau tidak menoleh ke belakang. Setidaknya, tidak sekarang.</p>
+        <div class="win-stats">
+          <div><span>Waktu</span><strong id="win-time">0:00</strong></div>
+          <div><span>Perburuan</span><strong id="win-hunts">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-win-restart" class="btn primary">MAIN LAGI</button>
+          <button id="btn-win-menu" class="btn">MENU UTAMA</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= JUMPSCARE ================= -->
+    <div id="jumpscare" class="hidden">
+      <svg class="js-face" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="skinGrad" cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stop-color="#d4cdba" />
+            <stop offset="55%" stop-color="#a9a290" />
+            <stop offset="100%" stop-color="#4c4640" />
+          </radialGradient>
+          <radialGradient id="eyeGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#000" />
+            <stop offset="70%" stop-color="#0a0605" />
+            <stop offset="100%" stop-color="#3a2a24" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="200" cy="205" rx="128" ry="170" fill="url(#skinGrad)" />
+        <ellipse cx="145" cy="165" rx="34" ry="46" fill="url(#eyeGrad)" />
+        <ellipse cx="255" cy="165" rx="34" ry="46" fill="url(#eyeGrad)" />
+        <circle cx="145" cy="172" r="5" fill="#c9c2aa" opacity="0.55" />
+        <circle cx="255" cy="172" r="5" fill="#c9c2aa" opacity="0.55" />
+        <ellipse cx="200" cy="285" rx="42" ry="62" fill="#0a0504" />
+        <ellipse cx="200" cy="255" rx="40" ry="10" fill="#2a1c16" opacity="0.8" />
+        <path d="M120 105 L150 90 L165 115 L140 125 Z" fill="#6e675a" opacity="0.6" />
+        <path d="M280 105 L250 90 L235 115 L260 125 Z" fill="#6e675a" opacity="0.6" />
+        <path d="M90 230 Q130 250 115 300" stroke="#3f3830" stroke-width="4" fill="none" opacity="0.7" />
+        <path d="M310 230 Q270 250 285 300" stroke="#3f3830" stroke-width="4" fill="none" opacity="0.7" />
+        <path d="M170 60 L180 85 M200 55 L200 82 M230 60 L220 85" stroke="#5a5146" stroke-width="3" opacity="0.8" />
+      </svg>
+    </div>
+    <div id="flash" class="hidden"></div>
+    <div id="fade"></div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
