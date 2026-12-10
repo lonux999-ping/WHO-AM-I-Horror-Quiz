@@ -10,12 +10,13 @@ Dibuat dengan **HTML5, CSS3, JavaScript ES Modules, Three.js, dan Web Audio API*
 
 - **First-person controller** penuh: WASD, mouse look (Pointer Lock), lari, jongkok, stamina, collision, head-bob, dan langkah kaki.
 - **Rumah tua satu lantai** dengan foyer, koridor, ruang keluarga, kamar tidur, dapur, ruang makan, kamar mandi, gudang, dan aula belakang. Ada pintu berderit, jendela dipaku, tirai, furnitur, kabut, lampu kuning berkedip, dan landmark ruangan.
-- **10 kertas soal 3D** (mesh kertas melengkung + penyangga + glow + rune) ditempatkan di 10 dari 14 titik spawn yang diacak setiap sesi. Kertas bukan ikon HUD.
-- **Bank 34 soal pengetahuan umum**; 10 soal dipilih acak tanpa duplikat dan urutan opsi jawaban juga diacak.
+- **10 kertas soal 3D** yang disembunyikan secara acak di dalam 16 wadah (lemari, laci, kardus, kabinet) tersebar di rumah. Kertas **tidak** diberi glow/highlight; pemain harus membuka wadah untuk menemukannya. Bank berisi **34 soal** pengetahuan umum; 10 soal dipilih acak tanpa duplikat dan urutan opsi jawaban juga diacak.
+- **Mekanik membuka wadah**: dekati lemari/laci/kardus/kabinet dan tekan `E`. Pintu, laci, atau tutup kardus beranimasi terbuka; kertas di dalamnya baru bisa dibaca setelah wadah terbuka.
 - **Panel soal** dengan timer 18 detik, pilihan jawaban yang bisa diklik (atau tombol 1–4).
 - **Gembok pintu keluar** dengan 10 indikator yang menyala satu per satu setiap jawaban benar.
 - **AI Pocong asli (prosedural)** dengan state machine `PATROL`, `INVESTIGATE`, `CHASE`, `SEARCH`, `RETURN`; deteksi jarak + FOV + line-of-sight, pathfinding BFS pada grid (tidak menembus dinding), lompatan khas pocong, dan audio posisional.
 - **Perburuan**: jawaban salah / waktu habis memicu pocong memburu pemain. Pemain bisa lari, memutus pandangan, atau bersembunyi di lemari.
+- **Bersembunyi yang aman**: saat masuk lemari, pintu menutup, overlay bersembunyi muncul, pocong **tidak bisa melihat, mendengar, atau menangkap** pemain selama bersembunyi. Tekan `E` untuk keluar.
 - **Jumpscare + reset penuh**: tertangkap → jumpscare, layar "KAMU TERTANGKAP", lalu seluruh sesi direset (progres 0/10, soal baru, kertas aktif kembali, gembok terkunci, AI & posisi pemain reset).
 - **Audio horor prosedural**: angin, dengung listrik, derit kayu, tetesan air, bisikan, detak jantung, langkah pocong, sting salah, dan jumpscare. Slider master/ambience/SFX.
 - **UI lengkap**: layar judul, premis cerita, tutorial kontrol, HUD progres/stamina/objektif, crosshair + prompt interaksi, panel soal, feedback, pause, pengaturan, layar tertangkap, dan layar menang.
@@ -32,7 +33,7 @@ Dibuat dengan **HTML5, CSS3, JavaScript ES Modules, Three.js, dan Web Audio API*
 | Mouse | Melihat sekeliling |
 | `Shift` | Berlari (menguras stamina) |
 | `Ctrl` / `C` | Jongkok |
-| `E` | Interaksi: baca soal, masuk/keluar lemari, buka pintu |
+| `E` | Interaksi: buka/tutup wadah, baca soal, masuk/keluar lemari, buka pintu |
 | `1` – `4` | Memilih jawaban saat panel soal terbuka |
 | `Esc` | Menjeda / melepas kursor (klik layar untuk mengunci lagi) |
 
@@ -92,7 +93,7 @@ who-am-i/
 │   ├── player.js           # controller first-person, stamina, collision, hide
 │   ├── enemy.js            # model pocong + state machine AI
 │   ├── questions.js        # bank soal, pengacakan, validasi
-│   ├── interactables.js    # kertas 3D, pintu keluar/gembok, hide spot
+│   ├── interactables.js    # kertas 3D, wadah, pintu keluar/gembok, hide spot
 │   ├── audio.js            # seluruh audio prosedural Web Audio
 │   ├── ui.js               # semua layar/HUD/panel dan event DOM
 │   ├── level.js            # denah rumah, material, furnitur, cahaya, pathfinding
@@ -116,6 +117,12 @@ Pemisahan tanggung jawab: `game.js` memegang satu sumber kebenaran state, `level
 - Pintu hanya bisa dibuka (`E`) setelah 10/10. Sebelumnya muncul pesan "Gembok masih terkunci".
 - Setelah 10/10, objektif berubah menjadi instruksi kembali ke pintu keluar.
 
+### Wadah dan kertas
+- Ada **16 wadah** tetap di rumah (lemari, laci, kardus, kabinet). Setiap sesi, **10 wadah dipilih acak** untuk diisi satu kertas soal; 6 sisanya kosong.
+- Kertas tidak memiliki cahaya, outline, atau highlight apa pun. Satu-satunya cara menemukannya adalah membuka wadah.
+- Tekan `E` di depan wadah untuk membuka. Jika berisi kertas aktif, prompt berubah menjadi "Baca soal"; tekan `E` lagi untuk membuka panel soal. Tekan `E` saat tidak ada kertas aktif untuk menutup wadah.
+- Semua wadah terlihat sama dari luar dan tertutup kembali saat sesi di-reset.
+
 ### Timer dan hukuman
 - Setiap panel soal punya batas waktu **18 detik**.
 - Jawaban salah atau waktu habis → sting audio, pesan, dan **perburuan pocong** selama 25 detik.
@@ -129,7 +136,8 @@ Pemisahan tanggung jawab: `game.js` memegang satu sumber kebenaran state, `level
 
 ### Bersembunyi
 - Lemari di kamar tidur dan gudang dapat dimasuki dengan `E`.
-- Saat bersembunyi, pocong tidak dapat mendeteksi pemain; tekan `E` lagi untuk keluar.
+- Saat bersembunyi: pintu lemari menutup, overlay "BERSEMBUNYI" muncul, dan pocong tidak dapat melihat, mendengar, atau menangkap pemain. Hunt tetap berjalan, tetapi pocong hanya menyelidiki lokasi terakhir lalu menyerah.
+- Tekan `E` lagi untuk keluar. Keluar saat pocong masih di dekat lemari berisiko langsung tertangkap.
 
 ### Reset
 - Tertangkap → jumpscare → "KAMU TERTANGKAP" → hitung mundur 7 detik (atau tombol "Main Lagi Sekarang") → sesi baru dengan 10 soal acak baru dan seluruh state direset.
@@ -157,9 +165,9 @@ Tidak perlu mengubah modul lain. `validateQuestionBank()` (dipakai unit test) me
 
 - **Tekstur**: semuanya digambar runtime di `js/textures.js` (canvas). Ganti fungsi seperti `makeWallpaperTexture()` untuk mengubah tampilan rumah, atau ganti material di `js/level.js`.
 - **Model pocong**: dibuat prosedural di `Enemy.buildModel()` (`js/enemy.js`).
-- **Kertas**: `Paper` di `js/interactables.js`.
+- **Kertas & wadah**: `Paper` dan `Container` di `js/interactables.js`; daftar 16 lokasi/tipe wadah ada di `Level.containerSpots` (`js/level.js`).
 - **Audio**: seluruh suara disintesis di `js/audio.js`; tidak ada file audio yang perlu diunduh.
-- **Denah rumah**: grid 29×21 dibentuk di `buildGrid()` (`js/level.js`). Tambah dinding/pintu lewat helper `wallV` / `wallH`, lalu sesuaikan furnitur dan titik spawn kertas.
+- **Denah rumah**: grid 29×21 dibentuk di `buildGrid()` (`js/level.js`). Tambah dinding/pintu lewat helper `wallV` / `wallH`, lalu sesuaikan furnitur dan lokasi wadah.
 
 ---
 
@@ -203,11 +211,12 @@ Pengaturan disimpan di `localStorage` (`whoami-settings-v1`).
 Proyek diuji otomatis dengan Playwright (Firefox) mencakup:
 
 - Pemuatan tanpa error konsol, layar judul, premis, mulai gameplay.
-- 10 soal unik, 10 kertas di sel berbeda yang semuanya dapat dijangkau dari spawn.
-- Menjawab benar via UI menaikkan progres dan pip gembok; 10/10 membuka pintu dan layar menang.
+- 10 soal unik, 10 kertas tersembunyi di 10 wadah berbeda (dari 16), semua wadah dapat dijangkau dari spawn, dan seluruh area rumah tetap terhubung.
+- Membuka wadah lewat `E`, membaca soal dari dalam wadah, menjawab benar via UI, dan menutup kembali wadah.
 - Jawaban salah dan waktu habis memicu perburuan.
+- Bersembunyi di lemari: pintu menutup, enemy tidak bisa melihat/mendengar/menangkap, dan posisi terakhir enemy tidak terus diperbarui.
+- 10/10 jawaban benar membuka pintu keluar dan menampilkan layar menang.
 - Tertangkap → jumpscare → layar tertangkap → restart penuh.
-- Bersembunyi menyembunyikan pemain dari deteksi pocong.
 - Restart, pause/resume, pengaturan tersimpan, collision dinding, gerak/stamina, dan AI tetap berada di sel valid.
 - Bank soal divalidasi unik dan jawaban benar tetap terpetakan dengan benar setelah opsi diacak.
 

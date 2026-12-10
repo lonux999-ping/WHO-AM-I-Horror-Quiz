@@ -376,8 +376,9 @@ export class Enemy {
           if (this.level.isWalkable(cell.x, cell.z)) this.setGoal(cell);
         } else if (this.huntTimer > 0) {
           // Petunjuk lokasi terakhir; tidak mengetahui posisi secara permanen.
+          // Saat pemain bersembunyi di lemari, pocong tidak bisa mendengar posisinya.
           const dist = this.distanceTo(player.position);
-          if (dist < 6.5) {
+          if (!player.hidden && dist < 6.5) {
             this.lastKnown.copy(player.position);
             const cell = this.level.worldToCell(player.position.x, player.position.z);
             if (this.level.isWalkable(cell.x, cell.z)) this.setGoal(cell);

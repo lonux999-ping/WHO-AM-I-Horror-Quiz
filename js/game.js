@@ -10,7 +10,7 @@ import { Enemy, ENEMY_STATE } from './enemy.js';
 import { UI } from './ui.js';
 import { AudioManager } from './audio.js';
 import { pickSessionQuestions, shuffleArray } from './questions.js';
-import { Paper, ExitDoor, HideSpot } from './interactables.js';
+import { Paper, ExitDoor, HideSpot, Container } from './interactables.js';
 
 const SETTINGS_KEY = 'whoami-settings-v1';
 const TOTAL_QUESTIONS = 10;
@@ -35,6 +35,7 @@ export class Game {
     this.progress = 0;
     this.questions = [];
     this.papers = [];
+    this.containers = [];
     this.hideSpots = [];
     this.activePaper = null;
     this.questionTimer = 0;
@@ -81,6 +82,7 @@ export class Game {
     });
     this.exitDoor = new ExitDoor(this.scene, this.level);
     this.hideSpots = this.level.hideSpots.map((data, index) => new HideSpot(this.scene, this.level, data, index));
+    this.containers = this.level.containerSpots.map((spot) => new Container(this.scene, this.level, spot));
 
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
       this.papers.push(new Paper(this.scene, this.level, i));
@@ -249,26 +251,19 @@ export class Game {
     this.questionTimer = 0;
     this.questions = pickSessionQuestions(TOTAL_QUESTIONS);
 
-    // Tempatkan 10 kertas di titik spawn berbeda setiap sesi.
-    const usableCells = this.level.paperSpawnCells.filter(
-      (cell) => this.level.isWalkable(cell.x, cell.z)
-    );
-    const cells = shuffleArray(usableCells).slice(0, TOTAL_QUESTIONS);
-    // Jaring pengaman bila ada titik spawn yang terhalang furnitur.
-    const used = new Set(cells.map((cell) => `${cell.x},${cell.z}`));
-    let guard = 0;
-    while (cells.length < TOTAL_QUESTIONS && guard++ < 500) {
-      const candidate = this.level.randomWalkableCell();
-      const key = `${candidate.x},${candidate.z}`;
-      if (!used.has(key)) {
-        used.add(key);
-        cells.push(candidate);
-      }
+    // Sembunyikan 10 kertas secara acak di dalam 10 dari 16 wadah.
+    for (const container of this.containers) {
+      container.forceClose();
+      container.clearPaper();
     }
+    for (const spot of this.hideSpots) spot.setDoor(false);
+    this.ui.showHideOverlay(false);
+
+    const shuffledContainers = shuffleArray(this.containers);
     this.papers.forEach((paper, index) => {
       paper.reset();
-      paper.placeAt(cells[index]);
       paper.setQuestion(this.questions[index]);
+      shuffledContainers[index].setPaper(paper);
     });
 
     this.exitDoor.setProgress(0);
@@ -341,11 +336,10 @@ export class Game {
         prompt: spot.data.exitLabel ?? 'Keluar dari lemari',
       });
     } else {
-      for (const paper of this.papers) {
-        if (!paper.enabled || paper.done) continue;
+      for (const container of this.containers) {
         candidates.push({
-          kind: 'paper', paper, position: paper.position, radius: 2.5, threshold: 0.1,
-          prompt: 'Baca soal',
+          kind: 'container', container, position: container.position,
+          radius: container.radius, threshold: 0.15, prompt: container.getPrompt(),
         });
       }
       candidates.push({
@@ -386,24 +380,48 @@ export class Game {
   interact() {
     const focus = this.focused;
     if (!focus) return;
-    if (focus.kind === 'paper') this.openQuestion(focus.paper);
+    if (focus.kind === 'container') this.interactContainer(focus.container);
     else if (focus.kind === 'door') this.tryExitDoor();
     else if (focus.kind === 'hide') this.hideIn(focus.spot);
     else if (focus.kind === 'hide-exit') this.unhide();
+  }
+
+  interactContainer(container) {
+    if (!container.open) {
+      container.toggle();
+      if (container.type === 'crate') this.audio.playHide();
+      else this.audio.playDoor();
+      if (container.paper) {
+        this.ui.toast('Ada kertas tua di dalam...', 'info', 1500);
+      } else {
+        this.ui.toast(`Tidak ada apa-apa di ${container.label}.`, 'info', 1500);
+      }
+    } else if (container.paper && container.paper.enabled && !container.paper.done) {
+      this.openQuestion(container.paper);
+    } else {
+      container.toggle();
+      if (container.type === 'crate') this.audio.playHide();
+      else this.audio.playDoor();
+    }
   }
 
   hideIn(spot) {
     if (this.player.hidden) return;
     this.hiding = true;
     this.player.hide(spot);
+    spot.setDoor(true);
     this.audio.playHide();
-    this.ui.toast('Kamu bersembunyi. Tekan E untuk keluar.', 'info', 2200);
+    this.ui.showHideOverlay(true);
+    this.ui.toast('Kamu bersembunyi di lemari. Pocong tidak bisa melihatmu. Tekan E untuk keluar.', 'info', 2600);
   }
 
   unhide() {
     if (!this.player.hidden) return;
+    const spot = this.player.hideSpot;
     this.player.unhide();
+    if (spot) spot.setDoor(false);
     this.hiding = false;
+    this.ui.showHideOverlay(false);
     this.audio.playHide();
   }
 
@@ -578,7 +596,7 @@ export class Game {
     }
 
     this.level.update(dt, this.time);
-    for (const paper of this.papers) paper.update(this.time);
+    for (const container of this.containers) container.update(dt);
     this.renderer.render(this.scene, this.camera);
   }
 

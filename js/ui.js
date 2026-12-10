@@ -22,6 +22,7 @@ export class UI {
       prompt: document.getElementById('interact-prompt'),
       promptText: document.getElementById('prompt-text'),
       huntVignette: document.getElementById('hunt-vignette'),
+      hideOverlay: document.getElementById('hide-overlay'),
       questionPanel: document.getElementById('question-panel'),
       qIndex: document.getElementById('q-index'),
       qTimer: document.getElementById('q-timer'),
@@ -204,6 +205,7 @@ export class UI {
     this.el.hud.classList.add('hidden');
     this.hidePrompt();
     this.setHunt(false);
+    this.showHideOverlay(false);
   }
 
   setProgress(count, total = 10) {
@@ -235,6 +237,10 @@ export class UI {
 
   setHunt(active) {
     if (this.el.huntVignette) this.el.huntVignette.classList.toggle('hidden', !active);
+  }
+
+  showHideOverlay(show) {
+    if (this.el.hideOverlay) this.el.hideOverlay.classList.toggle('hidden', !show);
   }
 
   // --------------------------------------------------------------------------

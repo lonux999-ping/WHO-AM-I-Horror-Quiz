@@ -90,12 +90,25 @@ export class Level {
     this.group.name = 'level';
     scene.add(this.group);
 
-    // Titik spawn kertas (sel grid). 14 kandidat, 10 dipilih tiap sesi.
-    this.paperSpawnCells = [
-      { x: 2, z: 3 }, { x: 7, z: 3 }, { x: 6, z: 9 }, { x: 8, z: 12 },
-      { x: 2, z: 17 }, { x: 8, z: 18 }, { x: 22, z: 2 }, { x: 25, z: 9 },
-      { x: 20, z: 9 }, { x: 20, z: 16 }, { x: 20, z: 18 }, { x: 15, z: 7 },
-      { x: 14, z: 16 }, { x: 16, z: 12 },
+    // Lokasi wadah (lemari/laci/kardus/kabinet) tempat kertas disembunyikan.
+    // Setiap sesi, 10 dari 16 wadah diisi kertas secara acak. yaw = arah bukaan.
+    this.containerSpots = [
+      { cell: { x: 7, z: 5 }, type: 'crate', yaw: Math.PI },
+      { cell: { x: 1, z: 3 }, type: 'drawer', yaw: Math.PI / 2 },
+      { cell: { x: 1, z: 8 }, type: 'wardrobe', yaw: Math.PI / 2 },
+      { cell: { x: 8, z: 13 }, type: 'drawer', yaw: Math.PI },
+      { cell: { x: 1, z: 17 }, type: 'cabinet', yaw: Math.PI / 2 },
+      { cell: { x: 9, z: 19 }, type: 'crate', yaw: Math.PI },
+      { cell: { x: 18, z: 4 }, type: 'cabinet', yaw: Math.PI / 2 },
+      { cell: { x: 27, z: 3 }, type: 'crate', yaw: -Math.PI / 2 },
+      { cell: { x: 18, z: 9 }, type: 'drawer', yaw: Math.PI / 2 },
+      { cell: { x: 25, z: 13 }, type: 'crate', yaw: Math.PI },
+      { cell: { x: 18, z: 16 }, type: 'cabinet', yaw: Math.PI / 2 },
+      { cell: { x: 27, z: 15 }, type: 'drawer', yaw: -Math.PI / 2 },
+      { cell: { x: 12, z: 19 }, type: 'drawer', yaw: Math.PI },
+      { cell: { x: 16, z: 12 }, type: 'crate', yaw: -Math.PI / 2 },
+      { cell: { x: 12, z: 2 }, type: 'cabinet', yaw: Math.PI / 2 },
+      { cell: { x: 16, z: 9 }, type: 'wardrobe', yaw: -Math.PI / 2 },
     ];
     this.playerSpawnCell = { x: 14, z: 18 };
     this.enemySpawnCell = { x: 14, z: 3 };
@@ -417,9 +430,9 @@ export class Level {
     const bottom = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, depth), mat);
     bottom.position.set(0, 0.04, 0);
     panels.push(bottom);
-    // Pintu kiri (setengah terbuka)
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.06, height - 0.1, depth / 2), mat);
-    door.position.set(-width / 2 + 0.1, height / 2, -depth / 4 + 0.1);
+    // Pintu kiri (setengah terbuka; bisa ditutup saat pemain bersembunyi)
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.06, height - 0.1, depth - 0.05), mat);
+    door.position.set(-width / 2 + 0.1, height / 2, 0);
     door.rotation.y = 0.55;
     panels.push(door);
     // Gantungan baju
@@ -447,6 +460,9 @@ export class Level {
       yaw: Math.PI / 2,
       radius: 1.6,
       enabled: true,
+      door,
+      doorOpen: 0.55,
+      doorClosed: 0.06,
     });
     return group;
   }

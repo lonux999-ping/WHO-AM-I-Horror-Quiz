@@ -70,14 +70,16 @@
           <div class="control-row"><kbd>Mouse</kbd><span>Melihat sekeliling</span></div>
           <div class="control-row"><kbd>Shift</kbd><span>Berlari (menguras stamina)</span></div>
           <div class="control-row"><kbd>Ctrl / C</kbd><span>Jongkok</span></div>
-          <div class="control-row"><kbd>E</kbd><span>Interaksi: baca soal, sembunyi, buka pintu</span></div>
+          <div class="control-row"><kbd>E</kbd><span>Interaksi: buka wadah, baca soal, sembunyi, buka pintu</span></div>
           <div class="control-row"><kbd>1 – 4</kbd><span>Memilih jawaban saat panel soal terbuka</span></div>
           <div class="control-row"><kbd>Esc</kbd><span>Jeda / lepas kursor</span></div>
         </div>
         <ul class="rules">
-          <li>Temukan <strong>10 kertas soal</strong> yang tersebar di rumah. Setiap kertas hanya bisa diselesaikan sekali.</li>
+          <li>Temukan <strong>10 kertas soal</strong> yang disembunyikan di dalam lemari, laci, kardus, atau kabinet. Tidak ada tanda kilau yang membocorkan lokasinya.</li>
+          <li>Dekati wadah dan tekan <kbd>E</kbd> untuk membukanya. Kertas yang ditemukan bisa dibaca dan dijawab.</li>
           <li>Jawaban benar membuka satu dari sepuluh gembok.</li>
           <li>Jawaban salah atau waktu habis memicu <strong>perburuan pocong</strong>. Lari, putus pandangannya, atau sembunyi di lemari.</li>
+          <li>Saat bersembunyi di lemari, pocong kehilangan jejakmu dan tidak bisa menangkapmu. Tekan <kbd>E</kbd> untuk keluar.</li>
           <li>Jika pocong menangkapmu, permainan dimulai ulang dari awal.</li>
           <li>Setelah 10 jawaban benar, kembali ke pintu keluar dan tekan <kbd>E</kbd>.</li>
         </ul>
@@ -146,6 +148,11 @@
         <kbd>E</kbd><span id="prompt-text">Interaksi</span>
       </div>
       <div id="hunt-vignette" class="hidden"></div>
+    </div>
+
+    <div id="hide-overlay" class="hidden">
+      <div class="hide-slats"></div>
+      <p>BERSEMBUNYI <span>· tekan E untuk keluar</span></p>
     </div>
 
     <!-- ================= QUESTION ================= -->
